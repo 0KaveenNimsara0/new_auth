@@ -95,7 +95,13 @@ jobs:
               raise SystemExit('Services did not become ready: ' + ', '.join(urls))
           PY
       - name: Selenium acceptance tests
-        run: backend/.venv/bin/python -m pytest tests/selenium -v --browser ${{ matrix.browser }} --allow-admin-bootstrap --junitxml=test-results/selenium-${{ matrix.browser }}.xml
+        run: |
+          if [ "${{ matrix.browser }}" = "edge" ]; then
+            # Avoid intermittent first-navigation renderer hangs in headless Linux Edge.
+            SELENIUM_HEADLESS=false xvfb-run -a backend/.venv/bin/python -m pytest tests/selenium -v --browser edge --allow-admin-bootstrap --junitxml=test-results/selenium-edge.xml
+          else
+            backend/.venv/bin/python -m pytest tests/selenium -v --browser chrome --allow-admin-bootstrap --junitxml=test-results/selenium-chrome.xml
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
