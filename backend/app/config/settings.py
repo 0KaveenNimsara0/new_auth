@@ -34,6 +34,12 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_security(self) -> Self:
+        if self.smtp_host == "smtp.gmail.com" and not self.smtp_username:
+            raise ValueError("Gmail SMTP requires a username and App Password")
+        if bool(self.smtp_username) != bool(self.smtp_password):
+            raise ValueError("SMTP username and password must be configured together")
+        if self.smtp_username and not self.smtp_start_tls:
+            raise ValueError("Authenticated SMTP requires STARTTLS")
         if self.oidc_enabled and not self.oidc_client_secret:
             raise ValueError("OIDC requires a confidential client secret")
         if self.environment == "production" and self.oidc_enabled:

@@ -1,0 +1,8 @@
+# Opt-in Gmail delivery. The default stack continues to deliver into Mailpit.
+services:
+  mail-worker:
+    env_file: .env.smtp
+    environment:
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: '587'
+      SMTP_START_TLS: 'true'

@@ -16,6 +16,8 @@ Open http://localhost:5173. Read verification/reset emails in Mailpit at http://
 
 Register an account, sign in, click **Test protected API**, edit your profile, and sign out. Verification is shown on the dashboard; baseline sign-in is allowed before verification. Applications should require verified email for sensitive workflows.
 
+Member administration requires a verified email; ordinary login, profile and password recovery remain available before verification. For real email delivery, follow the [Gmail SMTP setup](docs/gmail.md). The default stack keeps Mailpit for automated testing.
+
 To bootstrap an administrator, register the intended operator normally, then run:
 
 ```sh

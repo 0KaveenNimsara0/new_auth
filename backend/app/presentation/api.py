@@ -116,10 +116,12 @@ async def current_user(request: Request, svc: Service) -> User:
 Current = Annotated[User, Depends(current_user)]
 
 
-def require_permission(permission: str) -> Callable[..., Any]:
+def require_permission(permission: str, *, verified: bool = False) -> Callable[..., Any]:
     async def dependency(request: Request, user: Current) -> User:
         if not permits(user, permission, request.app.state.settings.roles):
             raise HTTPException(403, "Permission denied")
+        if verified and not user.verified:
+            raise HTTPException(403, "Verify your email before accessing member management.")
         return user
 
     return dependency
@@ -248,7 +250,7 @@ async def protected() -> dict[str, str]:
     return {"message": "You reached a protected API using your server-managed session."}
 
 
-@router.get("/admin/users", dependencies=[Depends(require_permission("users:read"))])
+@router.get("/admin/users", dependencies=[Depends(require_permission("users:read", verified=True))])
 async def users(
     request: Request,
     svc: Service,
@@ -258,14 +260,14 @@ async def users(
     return [output(request, u) for u in await svc.uow.users.list_users(offset, limit)]
 
 
-@router.get("/admin/roles", dependencies=[Depends(require_permission("users:read"))])
+@router.get("/admin/roles", dependencies=[Depends(require_permission("users:read", verified=True))])
 async def roles(request: Request) -> list[str]:
     return list(request.app.state.settings.roles)
 
 
 @router.put(
     "/admin/users/{user_id}/role",
-    dependencies=[Depends(csrf), Depends(require_permission("users:manage"))],
+    dependencies=[Depends(csrf), Depends(require_permission("users:manage", verified=True))],
 )
 async def role(user_id: str, data: Role, user: Current, svc: Service) -> dict[str, str]:
     await svc.assign_role(user, user_id, data.role)
