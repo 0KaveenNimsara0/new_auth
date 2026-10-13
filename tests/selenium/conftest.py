@@ -1,8 +1,10 @@
 import os
+import warnings
 from pathlib import Path
 
 import pytest
 from selenium import webdriver
+from selenium.common.exceptions import WebDriverException
 
 
 def pytest_addoption(parser):
@@ -22,17 +24,27 @@ def browser(request):
         # These flags apply only to disposable CI browsers against our local stack.
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
+        options.add_argument("--disable-gpu")
+        options.add_argument("--no-first-run")
+        options.add_argument("--no-default-browser-check")
     driver = (
         webdriver.Chrome(options=options) if choice == "chrome" else webdriver.Edge(options=options)
     )
     driver.set_page_load_timeout(30)
     driver.set_script_timeout(20)
-    yield driver
-    if getattr(request.node, "failed", False):
-        destination = Path("test-results/selenium")
-        destination.mkdir(parents=True, exist_ok=True)
-        driver.save_screenshot(str(destination / f"{request.node.name}-{choice}.png"))
-    driver.quit()
+    try:
+        yield driver
+        if getattr(request.node, "failed", False):
+            destination = Path("test-results/selenium")
+            destination.mkdir(parents=True, exist_ok=True)
+            try:
+                driver.save_screenshot(str(destination / f"{request.node.name}-{choice}.png"))
+            except WebDriverException:
+                warnings.warn(
+                    "Browser was unresponsive; failure screenshot unavailable.", stacklevel=1
+                )
+    finally:
+        driver.quit()
 
 
 @pytest.hookimpl(hookwrapper=True)
