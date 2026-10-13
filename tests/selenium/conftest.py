@@ -28,9 +28,25 @@ def browser(request):
         options.add_argument("--disable-gpu")
         options.add_argument("--no-first-run")
         options.add_argument("--no-default-browser-check")
-    driver = (
-        webdriver.Chrome(options=options) if choice == "chrome" else webdriver.Edge(options=options)
-    )
+    attempts = 2 if os.environ.get("GITHUB_ACTIONS") == "true" and choice == "edge" else 1
+    for attempt in range(attempts):
+        driver = (
+            webdriver.Chrome(options=options)
+            if choice == "chrome"
+            else webdriver.Edge(options=options)
+        )
+        try:
+            # Check the renderer without contacting the application. Only failed
+            # browser startup may be retried; application tests are never retried.
+            driver.set_page_load_timeout(15)
+            driver.get("data:text/html,<title>WebDriver ready</title>")
+            assert driver.title == "WebDriver ready"
+            break
+        except WebDriverException:
+            driver.quit()
+            if attempt + 1 == attempts:
+                raise
+            warnings.warn("Edge renderer startup failed; creating a fresh browser.", stacklevel=1)
     driver.set_page_load_timeout(30)
     driver.set_script_timeout(20)
     try:
