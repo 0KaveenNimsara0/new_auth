@@ -48,3 +48,7 @@ Final combined regression: all 3 Chromium tests passed in 6.5 seconds (local pas
 
 ## Phase 6 — design delivered, provider integration deferred
 OIDC standards, Authlib/provider evaluation, Spring Boot and Node/Django integration plans, identity mapping/linking and logout limitations documented. No OIDC authorization server or cross-language SSO is implemented or claimed.
+
+## Follow-up: development/testing branches and Selenium acceptance
+
+Created local `development` and `testing` branches from the existing application commit. Committed the Selenium harness and fixes for replacement verification links and administrator self-role changes on `development`, then merged into `testing` for validation. Chrome: 7/7 passed (63.61 seconds); Edge: 7/7 passed (69.13 seconds). PostgreSQL backend: 23/23 passed. Backend lint/format/types, frontend lint, production build and Docker rebuild passed. See `docs/test-report.md` for coverage, limitations and tested commits; `docs/testing.md` documents reruns. Branches have not been pushed.

@@ -1,5 +1,7 @@
 # Branches and Selenium acceptance tests
 
+Latest completed validation: [2026-10-13 acceptance report](test-report.md).
+
 `development` contains the application and reusable Selenium harness. Merge it into `testing` before acceptance checks. Both branches were initially created from application commit `ad4f918`; no existing work was discarded.
 
 ```sh
