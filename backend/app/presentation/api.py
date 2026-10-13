@@ -64,12 +64,16 @@ class UserOutput(BaseModel):
     role: str
     verified: bool
     active: bool
+    password_enabled: bool
     permissions: list[str]
 
 
 def output(request: Request, user: User) -> UserOutput:
     return UserOutput(
-        **{k: getattr(user, k) for k in ("id", "email", "name", "role", "verified", "active")},
+        **{
+            k: getattr(user, k)
+            for k in ("id", "email", "name", "role", "verified", "active", "password_enabled")
+        },
         permissions=request.app.state.settings.roles.get(user.role, []),
     )
 
@@ -131,9 +135,14 @@ async def rate_limit(request: Request, account: str = "") -> None:
 
 
 @router.get("/config")
-async def config(request: Request) -> dict[str, str]:
+async def config(request: Request) -> dict[str, str | bool]:
     s = request.app.state.settings
-    return {"brand": s.brand_name, "loginRedirect": s.login_redirect}
+    return {
+        "brand": s.brand_name,
+        "loginRedirect": s.login_redirect,
+        "ssoEnabled": s.oidc_enabled,
+        "ssoAccountUrl": s.oidc_issuer.rstrip("/") + "/account" if s.oidc_enabled else "",
+    }
 
 
 @router.get("/auth/csrf")

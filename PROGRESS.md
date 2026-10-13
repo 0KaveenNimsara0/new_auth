@@ -32,5 +32,19 @@ Remaining limits: no integrated OIDC provider/SSO; standalone package publishing
 
 Local services remain running at http://localhost:5173 (app), http://localhost:8000/docs (API) and http://localhost:8025 (development inbox). Generated development database credentials live only in ignored `.env`. Stop services with `docker compose stop`.
 
+## Follow-up: email verification confirmed
+
+Added `frontend/tests/email.spec.ts` and ran it against the live Docker stack with `MAILPIT_URL=http://127.0.0.1:8025`. Chromium registered an account, retrieved the actual SMTP message, opened its verification link, verified the account, signed in and observed the verified status, then confirmed link replay is rejected. Result: 1 passed (6.2 seconds). Verification exists but is not currently a prerequisite for password login. External inbox delivery requires production SMTP configuration; the development stack delivers into Mailpit.
+
+## Follow-up: local Keycloak implemented
+
+User selected local Keycloak. Added a dedicated Keycloak 26.8.0 service/database, imported realm and confidential client, generated ignored local secrets, Authlib 1.8.0 OIDC integration, external-identity migration, and the React Continue with SSO flow. Existing password accounts remain unchanged. New SSO identities are mapped by issuer/subject, require provider-verified email and cannot bypass the provider via local password reset. Matching email addresses are not automatically linked.
+
+Validation: 23 PostgreSQL/backend tests passed, including real RSA ID-token validation and rejection of wrong issuer, audience, nonce, expiration and signature. Strict mypy, React build and ESLint passed. The real Keycloak Chromium test passed (4.6 seconds): registration, actual SMTP verification, provider password setup, OIDC callback, protected API, SSO account management link, local logout and provider-session reuse. Keycloak 26.8 uses a two-stage registration flow (verify email, then choose password); the test follows those actual screens.
+
+Scope: AuthForge's OIDC login and provider-session reuse are verified. Cross-language application integrations, automatic identity migration/linking and provider back-channel/global logout are still future work. See `docs/keycloak.md` for startup, admin access, credentials location and development-only configuration.
+
+Final combined regression: all 3 Chromium tests passed in 6.5 seconds (local password flow, real email verification/replay rejection, and real Keycloak flow). Ruff and formatting checks passed; 22 Python files are formatted.
+
 ## Phase 6 — design delivered, provider integration deferred
 OIDC standards, Authlib/provider evaluation, Spring Boot and Node/Django integration plans, identity mapping/linking and logout limitations documented. No OIDC authorization server or cross-language SSO is implemented or claimed.

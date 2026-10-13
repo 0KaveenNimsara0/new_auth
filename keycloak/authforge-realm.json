@@ -1,0 +1,32 @@
+{
+  "realm": "authforge",
+  "displayName": "AuthForge SSO",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "verifyEmail": true,
+  "resetPasswordAllowed": true,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "passwordPolicy": "length(12)",
+  "smtpServer": {"host":"mailpit","port":"1025","from":"sso@authforge.local","fromDisplayName":"AuthForge SSO","ssl":"false","starttls":"false","auth":"false"},
+  "clients": [{
+    "clientId": "authforge-web",
+    "name": "AuthForge",
+    "enabled": true,
+    "protocol": "openid-connect",
+    "publicClient": false,
+    "secret": "${OIDC_CLIENT_SECRET}",
+    "standardFlowEnabled": true,
+    "implicitFlowEnabled": false,
+    "directAccessGrantsEnabled": false,
+    "serviceAccountsEnabled": false,
+    "redirectUris": ["http://localhost:5173/api/auth/oidc/callback"],
+    "webOrigins": ["http://localhost:5173"],
+    "attributes": {"pkce.code.challenge.method":"S256","post.logout.redirect.uris":"http://localhost:5173/login","id.token.signed.response.alg":"RS256"},
+    "defaultClientScopes": ["web-origins","acr","profile","email"]
+  }]
+}

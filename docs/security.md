@@ -18,4 +18,4 @@ The SMTP outbox is real and retries failures; it is not a mock email service. Ma
 
 Run scheduled cleanup for expired tokens and rate limits. Session tombstones should be retained at least longer than the maximum lifetime and maximum in-flight request duration; no automatic session cleanup is enabled to avoid premature resurrection. Choose retention and add bounded cleanup appropriate to deployment volume.
 
-JWT/Authlib are optional dependencies reserved for future API/OIDC integrations. No token-minting endpoint or fake OIDC discovery endpoint exists.
+Authlib is used by the optional Keycloak OIDC integration. It validates ID tokens and establishes local sessions; provider tokens are discarded afterward. No token-minting endpoint or fake discovery endpoint exists in AuthForge. See `keycloak.md` for provider-session and logout limitations.

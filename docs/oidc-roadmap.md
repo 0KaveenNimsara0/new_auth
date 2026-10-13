@@ -1,6 +1,6 @@
-# Centralized identity roadmap — not implemented
+# Centralized identity roadmap
 
-Phase 6 is a design and integration plan. This starter is not an OAuth authorization server, does not implement OpenID Connect, and cannot claim cross-application SSO.
+Update: [local Keycloak integration](keycloak.md) now implements standards-based OIDC login for AuthForge. Keycloak is the authorization server; AuthForge remains a relying party. The cross-language integrations, identity migration and global logout work below remain a roadmap.
 
 Authlib provides maintained OAuth/OIDC client support, including Starlette/FastAPI integrations and HTTPX clients. Its authorization-server building blocks require framework-specific implementation and substantial protocol/security work. They are not a turnkey FastAPI identity provider. Evaluate a supported identity product first: Keycloak is a self-hosted candidate with OIDC endpoints and client management; a managed OIDC provider is another option when operations and support requirements favor it. Authlib remains suitable for a Python relying-party adapter. Recheck current versions, advisories, licensing, deployment cost, identity migration support and conformance results before choosing.
 

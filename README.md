@@ -1,6 +1,8 @@
 # AuthForge
 
-A reusable FastAPI + React authentication starter with PostgreSQL-backed browser sessions, Argon2id passwords, recovery email, and server-enforced permissions. This is a starter kit, not an OIDC provider. No SSO is claimed.
+A reusable FastAPI + React authentication starter with PostgreSQL-backed browser sessions, Argon2id passwords, recovery email, server-enforced permissions, and optional OIDC login through a local Keycloak provider. AuthForge is an OIDC client; Keycloak supplies the identity provider.
+
+For **Continue with SSO**, use the [local Keycloak setup guide](docs/keycloak.md). Existing email/password login remains available.
 
 ## Run locally
 

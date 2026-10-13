@@ -1,6 +1,6 @@
 from datetime import UTC, datetime, timedelta
 from types import TracebackType
-from typing import Self
+from typing import Self, cast
 from uuid import uuid4
 
 from sqlalchemy import Boolean, DateTime, Integer, LargeBinary, String, Text, delete, select
@@ -28,6 +28,14 @@ class UserRow(Base):
     verified: Mapped[bool] = mapped_column(Boolean)
     active: Mapped[bool] = mapped_column(Boolean)
     session_version: Mapped[int] = mapped_column(Integer)
+    password_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class IdentityRow(Base):
+    __tablename__ = "external_identities"
+    issuer: Mapped[str] = mapped_column(String(512), primary_key=True)
+    subject: Mapped[str] = mapped_column(String(255), primary_key=True)
+    user_id: Mapped[str] = mapped_column(String(36), index=True)
 
 
 class SessionRow(Base):
@@ -118,6 +126,20 @@ class SQLUnitOfWork:
 
     async def commit(self) -> None:
         await self.session.commit()
+
+    async def identity_user(self, issuer: str, subject: str) -> str | None:
+        return cast(
+            str | None,
+            await self.session.scalar(
+                select(IdentityRow.user_id).where(
+                    IdentityRow.issuer == issuer, IdentityRow.subject == subject
+                )
+            ),
+        )
+
+    async def link_identity(self, issuer: str, subject: str, user_id: str) -> None:
+        self.session.add(IdentityRow(issuer=issuer, subject=subject, user_id=user_id))
+        await self.session.flush()
 
     async def rollback(self) -> None:
         await self.session.rollback()

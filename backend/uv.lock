@@ -146,6 +146,7 @@ dependencies = [
 [package.optional-dependencies]
 oidc = [
     { name = "authlib" },
+    { name = "httpx" },
     { name = "pyjwt", extra = ["crypto"] },
 ]
 
@@ -163,9 +164,10 @@ dev = [
 requires-dist = [
     { name = "aiosmtplib", specifier = ">=4,<6" },
     { name = "alembic", specifier = ">=1.15,<2" },
-    { name = "authlib", marker = "extra == 'oidc'", specifier = ">=1.6,<2" },
+    { name = "authlib", marker = "extra == 'oidc'", specifier = ">=1.8,<2" },
     { name = "email-validator", specifier = ">=2.2,<3" },
     { name = "fastapi", specifier = ">=0.115,<1" },
+    { name = "httpx", marker = "extra == 'oidc'", specifier = ">=0.28,<1" },
     { name = "limits", specifier = ">=4,<6" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.2,<4" },
     { name = "pwdlib", extras = ["argon2"], specifier = ">=0.3,<1" },

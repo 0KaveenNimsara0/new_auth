@@ -13,6 +13,7 @@ from app.config.settings import Settings
 from app.domain.models import AuthError
 from app.infrastructure.security import ArgonHasher, SQLRateLimiter, SQLSessionStore
 from app.presentation.api import router
+from app.presentation.oidc import router as oidc_router
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -70,6 +71,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return response
 
     app.include_router(router)
+    app.include_router(oidc_router)
 
     @app.get("/health")
     async def health() -> dict[str, str]:

@@ -16,6 +16,7 @@ class User:
     verified: bool = False
     active: bool = True
     session_version: int = 0
+    password_enabled: bool = True
 
 
 class UserRepository(Protocol):

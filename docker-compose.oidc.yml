@@ -1,0 +1,41 @@
+services:
+  keycloak-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${KEYCLOAK_DB_PASSWORD:?Run scripts/setup_oidc.py}
+    volumes: ["keycloak-db:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.0
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://keycloak-db:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+      KC_HOSTNAME: http://localhost:8080
+      KC_BOOTSTRAP_ADMIN_USERNAME: authforge-admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run scripts/setup_oidc.py}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?Run scripts/setup_oidc.py}
+      KC_HTTP_ACCESS_LOG_ENABLED: 'false'
+    ports: ["127.0.0.1:8080:8080"]
+    volumes: ["./keycloak/authforge-realm.json:/opt/keycloak/data/import/authforge-realm.json:ro"]
+    depends_on:
+      keycloak-db: {condition: service_healthy}
+  backend:
+    environment:
+      OIDC_ENABLED: 'true'
+      OIDC_ISSUER: http://localhost:8080/realms/authforge
+      OIDC_BACKCHANNEL: http://keycloak:8080
+      OIDC_CLIENT_ID: authforge-web
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET}
+    # Authorization codes must not appear in access logs.
+    command: ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-proxy-headers --no-access-log"]
+volumes:
+  keycloak-db:

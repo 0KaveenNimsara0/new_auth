@@ -9,7 +9,7 @@ requires-python = ">=3.12"
 dependencies = ["fastapi>=0.115,<1", "uvicorn[standard]>=0.34,<1", "sqlalchemy[asyncio]>=2.0,<2.1", "psycopg[binary]>=3.2,<4", "alembic>=1.15,<2", "pydantic-settings>=2.8,<3", "email-validator>=2.2,<3", "pwdlib[argon2]>=0.3,<1", "starsessions>=2.2,<3", "limits>=4,<6", "aiosmtplib>=4,<6"]
 
 [project.optional-dependencies]
-oidc = ["authlib>=1.6,<2", "pyjwt[crypto]>=2.10,<3"]
+oidc = ["authlib>=1.8,<2", "pyjwt[crypto]>=2.10,<3", "httpx>=0.28,<1"]
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "httpx>=0.28,<1", "ruff>=0.11,<1", "mypy>=1.15,<2", "aiosqlite>=0.21,<1"]

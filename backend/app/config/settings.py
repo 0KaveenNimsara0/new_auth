@@ -26,9 +26,19 @@ class Settings(BaseSettings):
     smtp_password: str | None = None
     smtp_start_tls: bool = False
     email_from: str = "authforge@localhost"
+    oidc_enabled: bool = False
+    oidc_issuer: str = "http://localhost:8080/realms/authforge"
+    oidc_backchannel: str = ""
+    oidc_client_id: str = "authforge-web"
+    oidc_client_secret: str = ""
 
     @model_validator(mode="after")
     def validate_security(self) -> Self:
+        if self.oidc_enabled and not self.oidc_client_secret:
+            raise ValueError("OIDC requires a confidential client secret")
+        if self.environment == "production" and self.oidc_enabled:
+            if not self.oidc_issuer.startswith("https://") or self.oidc_backchannel:
+                raise ValueError("Production OIDC requires HTTPS without a development backchannel")
         if self.default_role not in self.roles:
             raise ValueError("default_role must exist")
         if not self.login_redirect.startswith("/") or self.login_redirect.startswith("//"):

@@ -3,7 +3,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY app ./app
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --no-dev --extra oidc
 COPY alembic ./alembic
 COPY alembic.ini ./
 ENV PATH="/app/.venv/bin:$PATH"

@@ -32,8 +32,10 @@ class AuthService:
 
     async def authenticate(self, email: str, password: str) -> User:
         user = await self.uow.users.by_email(email)
-        valid = await self.hasher.verify(password, user.password_hash if user else self.dummy_hash)
-        if not user or not valid or not user.active:
+        valid = await self.hasher.verify(
+            password, user.password_hash if user and user.password_enabled else self.dummy_hash
+        )
+        if not user or not valid or not user.active or not user.password_enabled:
             await self.uow.audit("login.failed", None)
             # Preserve failed-attempt audit even though the request is rejected.
             await self.uow.commit()
@@ -57,13 +59,15 @@ class AuthService:
 
     async def request_token(self, email: str, purpose: str) -> None:
         user = await self.uow.users.by_email(email)
+        if user and not user.password_enabled:
+            return
         if user and user.active and (purpose != "verify" or not user.verified):
             await self.send_token(user, purpose)
 
     async def redeem(self, token: str, purpose: str, password: str | None = None) -> None:
         uid = await self.uow.consume_token(purpose, hashlib.sha256(token.encode()).hexdigest())
         user = await self.uow.users.by_id(uid, lock=True) if uid else None
-        if not user or not user.active:
+        if not user or not user.active or not user.password_enabled:
             raise AuthError("Invalid or expired link")
         if purpose == "reset" and password:
             user.password_hash = await self.hasher.hash(password)
@@ -77,7 +81,11 @@ class AuthService:
 
     async def change_password(self, user: User, old: str, new: str) -> None:
         locked = await self.uow.users.by_id(user.id, lock=True)
-        if not locked or not await self.hasher.verify(old, locked.password_hash):
+        if (
+            not locked
+            or not locked.password_enabled
+            or not await self.hasher.verify(old, locked.password_hash)
+        ):
             raise AuthError("Invalid current password")
         locked.password_hash = await self.hasher.hash(new)
         locked.session_version += 1
@@ -94,3 +102,29 @@ class AuthService:
         user.session_version += 1
         await self.uow.users.save(user)
         await self.uow.audit("role.changed", actor.id)
+
+    async def authenticate_identity(self, issuer: str, subject: str, email: str, name: str) -> User:
+        uid = await self.uow.identity_user(issuer, subject)
+        if uid:
+            user = await self.uow.users.by_id(uid)
+            if not user or not user.active:
+                raise AuthError("SSO account unavailable")
+        else:
+            # Email is not an identity key. Never silently link to an existing account.
+            if await self.uow.users.by_email(email):
+                raise AuthError(
+                    "Use your existing sign-in method. Account linking requires administrator assistance."
+                )
+            user = User(
+                str(uuid4()),
+                email,
+                await self.hasher.hash(secrets.token_urlsafe(48)),
+                name,
+                role=self.default_role,
+                verified=True,
+                password_enabled=False,
+            )
+            await self.uow.users.save(user)
+            await self.uow.link_identity(issuer, subject, user.id)
+        await self.uow.audit("oidc.login", user.id)
+        return user
