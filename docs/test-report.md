@@ -1,5 +1,17 @@
 # Selenium acceptance report — 2026-10-13
 
+## Gmail and verification-policy follow-up
+
+Application commit `f31b545` was merged from `development` into `testing` as `a2b86e6`. Admin member/role endpoints now require verified email while login, profile and recovery remain available. The Selenium admin scenario confirms denial before verification and access afterward.
+
+- Chrome: 7 passed in 66.13 seconds (development before merge).
+- Edge: 7 passed in 69.50 seconds (testing after merge).
+- PostgreSQL: 25 passed in 15.40 seconds. The separate SQLite run was interrupted after stalling; it is not claimed as passed.
+- Ruff, formatting, strict mypy (20 application files), frontend lint and production build passed.
+- Gmail TLS connection and authentication succeeded using locally configured credentials. No test email was sent by the checker, so Gmail inbox delivery remains unconfirmed. Keycloak SMTP remains on Mailpit.
+
+See [Gmail configuration](gmail.md) for enabling the worker and restoring Mailpit before automated browser tests. Earlier results below refer to the previous application revision.
+
 Tested application merge: `73d454d` on `testing`, incorporating `development` commit `70bbb05`. Both branches began at the existing application commit `ad4f918`; all existing application changes are included. Branches are local.
 
 ## Results
