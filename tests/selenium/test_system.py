@@ -239,6 +239,13 @@ def test_admin_user_management(browser, request):
     )
     login(browser, email, password)
     link(browser, "Members")
+    text_present(browser, "Verify your email before accessing member management.")
+    assert api(browser, "/admin/users")["status"] == 403
+    assert api(browser, "/admin/roles")["status"] == 403
+    browser.get(email_link(browser, email, "5173/verify"))
+    button(browser, "Verify email")
+    text_present(browser, "Email verified.")
+    browser.get(BASE + "/admin")
     text_present(browser, "People & permissions.")
     # Exercise server-backed pagination and change only this disposable test admin.
     locator = (By.CSS_SELECTOR, f'select[aria-label="Role for {email}"]')

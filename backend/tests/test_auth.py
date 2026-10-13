@@ -118,6 +118,10 @@ async def test_expiration(client: AsyncClient) -> None:
 
 async def test_profile_password_and_permissions(client: AsyncClient) -> None:
     user = await register_login(client)
+    token = await token_from_outbox(client, "verify")
+    assert (
+        await client.post("/api/auth/verify", json={"token": token}, headers=await csrf(client))
+    ).status_code == 200
     response = await client.patch(
         "/api/auth/profile", json={"name": "Alex M"}, headers=await csrf(client)
     )
@@ -133,6 +137,61 @@ async def test_profile_password_and_permissions(client: AsyncClient) -> None:
         )
     ).status_code == 200
     assert (await client.get("/api/auth/me")).status_code == 401
+
+
+async def test_unverified_admin_requires_verification_for_sensitive_actions(
+    client: AsyncClient,
+) -> None:
+    user = await register_login(client)
+    async with client.authforge_app.state.factory.begin() as db:
+        await db.execute(update(UserRow).where(UserRow.id == user["id"]).values(role="admin"))
+    for path in ("/api/admin/users", "/api/admin/roles"):
+        response = await client.get(path)
+        assert response.status_code == 403
+        assert "Verify your email" in response.json()["detail"]
+    assert (
+        await client.put(
+            f"/api/admin/users/{user['id']}/role",
+            json={"role": "member"},
+            headers=await csrf(client),
+        )
+    ).status_code == 403
+    # Basic access and recovery stay available, including in the same session.
+    assert (await client.get("/api/auth/me")).status_code == 200
+    assert (await client.get("/api/protected")).status_code == 200
+    token = await token_from_outbox(client, "verify")
+    assert (
+        await client.post("/api/auth/verify", json={"token": token}, headers=await csrf(client))
+    ).status_code == 200
+    assert (await client.get("/api/admin/users")).status_code == 200
+    assert (await client.get("/api/admin/roles")).status_code == 200
+
+
+def test_smtp_credentials_require_tls_and_complete_pair() -> None:
+    from pydantic import ValidationError
+
+    from app.config.settings import Settings
+
+    for config in (
+        {
+            "smtp_username": "sender@gmail.com",
+            "smtp_password": "test-only",
+            "smtp_start_tls": False,
+        },
+        {"smtp_username": "sender@gmail.com", "smtp_password": "", "smtp_start_tls": True},
+        {"smtp_username": "", "smtp_password": "test-only", "smtp_start_tls": True},
+    ):
+        with pytest.raises(ValidationError):
+            Settings(_env_file=None, **config)
+    settings = Settings(
+        _env_file=None,
+        smtp_host="smtp.gmail.com",
+        smtp_port=587,
+        smtp_username="sender@gmail.com",
+        smtp_password="test-only",
+        smtp_start_tls=True,
+    )
+    assert settings.smtp_start_tls
 
 
 async def test_password_change_revokes_session(client: AsyncClient) -> None:

@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 export interface User { id: string; email: string; name: string; role: string; verified: boolean; active: boolean; password_enabled: boolean; permissions: string[] }
 let csrfToken = '';
 export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
@@ -19,4 +19,4 @@ export function AuthProvider({children}: {children: ReactNode}) {
   return <Context.Provider value={{user, loading, error, refresh, brand: config.brand, redirect: config.loginRedirect, ssoEnabled:config.ssoEnabled, ssoAccountUrl:config.ssoAccountUrl, login: async (email, password) => {setUser(await api<User>('/auth/login', 'POST', {email, password}));}, logout: async () => {await api('/auth/logout', 'POST'); setUser(null);}}}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider is required'); return value; }
-export function ProtectedRoute({children, permission}: {children: ReactNode; permission?: string}) { const {user, loading, error} = useAuth(); if (loading) return <p className="loading">Loading your account…</p>; if (error) return <p role="alert" className="loading">{error}</p>; if (!user) return <Navigate to="/login" replace/>; if (permission && !user.permissions.includes(permission)) return <p className="loading">You do not have access to this page.</p>; return children; }
+export function ProtectedRoute({children, permission, verified = false}: {children: ReactNode; permission?: string; verified?: boolean}) { const {user, loading, error} = useAuth(); if (loading) return <p className="loading">Loading your account…</p>; if (error) return <p role="alert" className="loading">{error}</p>; if (!user) return <Navigate to="/login" replace/>; if (permission && !user.permissions.includes(permission)) return <p className="loading">You do not have access to this page.</p>; if (verified && !user.verified) return <div className="loading"><p>Verify your email before accessing member management.</p><Link to="/account">Go to My account to resend verification</Link></div>; return children; }
