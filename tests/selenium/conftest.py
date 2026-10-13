@@ -17,6 +17,11 @@ def browser(request):
     options = webdriver.ChromeOptions() if choice == "chrome" else webdriver.EdgeOptions()
     options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,1000")
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        # Hosted Linux runners can restrict Chromium sandbox/user namespaces.
+        # These flags apply only to disposable CI browsers against our local stack.
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
     driver = (
         webdriver.Chrome(options=options) if choice == "chrome" else webdriver.Edge(options=options)
     )
