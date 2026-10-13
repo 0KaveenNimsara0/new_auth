@@ -17,7 +17,8 @@ def browser(request):
     os.environ.setdefault("SE_AVOID_STATS", "true")
     choice = request.config.getoption("--browser")
     options = webdriver.ChromeOptions() if choice == "chrome" else webdriver.EdgeOptions()
-    options.add_argument("--headless=new")
+    if os.environ.get("SELENIUM_HEADLESS", "true") != "false":
+        options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,1000")
     if os.environ.get("GITHUB_ACTIONS") == "true":
         # Hosted Linux runners can restrict Chromium sandbox/user namespaces.

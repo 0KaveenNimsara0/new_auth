@@ -4,6 +4,7 @@ The `AuthForge checks` workflow runs on pushes, pull requests and manual dispatc
 
 - Validation runs backend lint/format/types, PostgreSQL tests, an Alembic upgrade/downgrade/upgrade cycle, frontend ESLint and a production build.
 - Each browser job starts an isolated Docker stack with PostgreSQL, the SMTP worker, Mailpit and Keycloak. All seven Selenium scenarios run, including administrator bootstrap and verified-email restrictions.
+- Chrome runs headless. Edge runs under Xvfb (a virtual display) to avoid intermittent first-navigation renderer hangs in Linux headless mode. Both exercise the same suite without retries or skipped scenarios.
 - CI generates disposable database/provider credentials. It does not use `.env.smtp` or Gmail, and does not send real emails.
 - Browser JUnit reports and failure screenshots are retained as artifacts for seven days. Jobs have timeouts; service readiness failures fail the job. Containers and volumes are removed afterward.
 
